@@ -1,8 +1,7 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Component } from '@angular/core';
-import { SellerAuthService } from './seller-auth.service'
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-
+import { SellerAuthService } from './seller-auth.service';
 
 @Component({
     selector: 'app-seller-auth',
@@ -11,25 +10,34 @@ import { Router } from '@angular/router';
 })
 export class SellerAuthComponent {
 
-    loginData = {
-        email: '',
-        password: '',
-        rememberMe: false
-    };
+    loginForm: FormGroup;
 
-    constructor(private sellerauthservice: SellerAuthService, private router: Router) { }
-    login() {
+    constructor(
+        private fb: FormBuilder,
+        private sellerauthservice: SellerAuthService,
+        private router: Router
+    ) {
+        this.loginForm = this.fb.group({
+            email: ['', [Validators.required, Validators.email]],
+            password: ['', Validators.required],
+            rememberMe: [false]
+        });
+    }
 
-        this.sellerauthservice.login(this.loginData).subscribe({
+    login(): void {
+        if (this.loginForm.invalid) {
+            this.loginForm.markAllAsTouched();
+            return;
+        }
+
+        this.sellerauthservice.login(this.loginForm.value).subscribe({
             next: (res) => {
                 console.log("information send successfully");
-                var token = res.body.token
+                const token = res.body.token;
                 localStorage.setItem('authToken', token);
                 this.router.navigate(['/seller-dashboard']);
-
-
             },
             error: (err) => console.log("credentials not send error: ", err)
-        })
+        });
     }
 }

@@ -26,25 +26,35 @@
                 <p>Use your registered seller email to continue.</p>
             </div>
 
-            <form class="seller-form" (ngSubmit)="login()">
+            <form class="seller-form" [formGroup]="loginForm" (ngSubmit)="login()">
                 <label for="email">Email address</label>
                 <input class="form-control form-control-lg" id="email" type="email"
-                    placeholder="seller@example.com" [(ngModel)]="loginData.email" name="email" required>
+                    placeholder="seller@example.com" formControlName="email"
+                    [class.is-invalid]="loginForm.get('email')?.invalid && loginForm.get('email')?.touched">
+                <div class="validation-error"
+                    *ngIf="loginForm.get('email')?.invalid && loginForm.get('email')?.touched">
+                    <span *ngIf="loginForm.get('email')?.errors?.['required']">Email is required.</span>
+                    <span *ngIf="loginForm.get('email')?.errors?.['email']">Enter a valid email address.</span>
+                </div>
 
                 <label for="password">Password</label>
                 <input class="form-control form-control-lg" id="password" type="password"
-                    placeholder="Enter your password" [(ngModel)]="loginData.password" name="password" required>
+                    placeholder="Enter your password" formControlName="password"
+                    [class.is-invalid]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched">
+                <div class="validation-error"
+                    *ngIf="loginForm.get('password')?.invalid && loginForm.get('password')?.touched">
+                    Password is required.
+                </div>
 
                 <div class="form-meta">
                     <label class="remember-control">
-                        <input class="form-check-input" type="checkbox" [(ngModel)]="loginData.rememberMe"
-                            name="remember">
+                        <input class="form-check-input" type="checkbox" formControlName="rememberMe">
                         <span>Remember me</span>
                     </label>
                     <a routerLink="/seller/forgot-password">Forgot password?</a>
                 </div>
 
-                <button class="theme-submit" type="submit">Sign in</button>
+                <button class="theme-submit" type="submit" [disabled]="loginForm.invalid">Sign in</button>
             </form>
 
             <div class="seller-footer">
